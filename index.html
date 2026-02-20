@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ARVIWE | حلول رقمية متكاملة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #2563EB;
+      --blue-light: #3B82F6;
+      --blue-dark:  #1D4ED8;
+      --blue-glow:  rgba(37,99,235,0.25);
+      --dark:       #050A14;
+      --dark2:      #0A1628;
+      --dark3:      #0F1F3D;
+      --text:       #E2E8F0;
+      --text-muted: #94A3B8;
+      --white:      #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark2); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      padding: 18px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(5,10,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(37,99,235,0.15);
+      transition: all .3s;
+    }
+    nav.scrolled { padding: 12px 60px; }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 42px; height: 42px;
+    }
+    .logo-text {
+      font-size: 22px; font-weight: 900; letter-spacing: 2px;
+      color: var(--white);
+    }
+    .logo-text span { color: var(--blue-light); }
+
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: 15px; font-weight: 600;
+      transition: color .2s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; right: 0;
+      width: 0; height: 2px; background: var(--blue-light);
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--blue);
+      color: var(--white) !important;
+      padding: 10px 24px;
+      border-radius: 8px;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--blue-dark) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 120px 60px 80px;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37,99,235,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(29,78,216,0.12) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0; opacity: .07;
+      background-image:
+        linear-gradient(rgba(37,99,235,.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,.5) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 900px; text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.4);
+      padding: 8px 20px; border-radius: 50px;
+      font-size: 13px; color: var(--blue-light);
+      margin-bottom: 28px; font-weight: 600;
+    }
+    .hero-badge span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue-light);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform: scale(1); }
+      50%      { opacity:.5; transform: scale(1.4); }
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900; line-height: 1.2;
+      margin-bottom: 24px;
+      color: var(--white);
+    }
+    .hero-title .highlight {
+      color: var(--blue-light);
+      position: relative;
+    }
+    .hero-title .highlight::after {
+      content: '';
+      position: absolute; bottom: 4px; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+      border-radius: 2px;
+    }
+
+    .hero-sub {
+      font-size: 18px; color: var(--text-muted);
+      max-width: 600px; margin: 0 auto 48px;
+      line-height: 1.8; font-weight: 400;
+    }
+
+    .hero-btns {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 16px 40px;
+      background: var(--blue);
+      color: var(--white);
+      border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer; text-decoration: none;
+      transition: all .3s;
+      box-shadow: 0 0 30px var(--blue-glow);
+    }
+    .btn-primary:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(37,99,235,0.5);
+    }
+
+    .btn-secondary {
+      padding: 16px 40px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      font-size: 16px; font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer; text-decoration: none;
+      transition: all .3s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--blue-light);
+      color: var(--blue-light);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 60px;
+      margin-top: 72px; padding-top: 48px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-size: 36px; font-weight: 900;
+      color: var(--white);
+    }
+    .stat-num span { color: var(--blue-light); }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 60px; }
+
+    .section-tag {
+      display: inline-block;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.3);
+      color: var(--blue-light);
+      padding: 6px 18px; border-radius: 50px;
+      font-size: 13px; font-weight: 700;
+      margin-bottom: 16px; letter-spacing: 1px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 900; color: var(--white);
+      line-height: 1.3; margin-bottom: 16px;
+    }
+    .section-title span { color: var(--blue-light); }
+
+    .section-sub {
+      font-size: 17px; color: var(--text-muted);
+      max-width: 560px; line-height: 1.8;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dark2); }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+    .about-card {
+      background: var(--dark3);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: 20px; padding: 40px;
+      position: relative; overflow: hidden;
+    }
+    .about-card::before {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(37,99,235,0.15), transparent 70%);
+    }
+    .about-icon {
+      width: 64px; height: 64px;
+      background: rgba(37,99,235,0.15);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .about-card h3 {
+      font-size: 20px; font-weight: 700; color: var(--white);
+      margin-bottom: 10px;
+    }
+    .about-card p { font-size: 15px; color: var(--text-muted); line-height: 1.7; }
+
+    .about-cards-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+
+    .about-text .section-sub { max-width: 100%; }
+
+    .features-list {
+      margin-top: 32px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 15px; color: var(--text);
+    }
+    .feature-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--blue-light); flex-shrink: 0;
+    }
+
+    /* ── SERVICES ── */
+    #services { background: var(--dark); }
+
+    .services-header { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; max-width: 1200px; margin: 0 auto;
+    }
+
+    .service-card {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px; padding: 40px 32px;
+      transition: all .3s; cursor: default;
+      position: relative; overflow: hidden;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute; bottom: 0; right: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      transform: scaleX(0); transform-origin: right;
+      transition: transform .3s;
+    }
+    .service-card:hover {
+      border-color: rgba(37,99,235,0.3);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(37,99,235,0.12);
+    }
+    .service-card:hover::after { transform: scaleX(1); }
+
+    .service-icon {
+      width: 56px; height: 56px;
+      background: rgba(37,99,235,0.12);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px; font-size: 26px;
+    }
+    .service-card h3 {
+      font-size: 20px; font-weight: 700; color: var(--white);
+      margin-bottom: 12px;
+    }
+    .service-card p { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
+
+    /* ── PROCESS ── */
+    #process { background: var(--dark2); }
+
+    .process-header { text-align: center; max-width: 600px; margin: 0 auto 72px; }
+
+    .process-steps {
+      display: flex; gap: 0;
+      max-width: 1200px; margin: 0 auto;
+      position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute; top: 40px; right: 10%; left: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light), var(--blue));
+      z-index: 0;
+    }
+
+    .step {
+      flex: 1; text-align: center; padding: 0 20px;
+      position: relative; z-index: 1;
+    }
+    .step-num {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--dark3);
+      border: 3px solid var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px; font-weight: 900; color: var(--blue-light);
+      box-shadow: 0 0 30px var(--blue-glow);
+    }
+    .step h3 {
+      font-size: 17px; font-weight: 700; color: var(--white);
+      margin-bottom: 10px;
+    }
+    .step p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+    /* ── PORTFOLIO ── */
+    #portfolio { background: var(--dark); }
+
+    .portfolio-header { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px; max-width: 1200px; margin: 0 auto 48px;
+    }
+
+    .portfolio-item {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; overflow: hidden;
+      aspect-ratio: 4/3;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .3s;
+    }
+    .portfolio-item:hover { border-color: rgba(37,99,235,0.4); transform: scale(1.02); }
+    .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+
+    .portfolio-placeholder {
+      font-size: 48px; opacity: .3;
+    }
+    .portfolio-overlay {
+      position: absolute; inset: 0;
+      background: rgba(37,99,235,0.85);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      opacity: 0; transition: opacity .3s;
+    }
+    .portfolio-overlay span { color: white; font-weight: 700; font-size: 16px; }
+    .portfolio-overlay small { color: rgba(255,255,255,0.7); font-size: 13px; }
+
+    .portfolio-cta { text-align: center; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--dark2); }
+
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; max-width: 1100px; margin: 0 auto;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 32px; }
+
+    .contact-item {
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .contact-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .contact-item h4 { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .contact-item p { font-size: 14px; color: var(--text-muted); }
+
+    .social-links { display: flex; gap: 12px; margin-top: 8px; }
+    .social-btn {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; text-decoration: none;
+      transition: all .3s;
+    }
+    .social-btn:hover {
+      background: var(--blue); border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 14px 16px;
+      color: var(--white); font-family: 'Cairo', sans-serif; font-size: 14px;
+      transition: border-color .2s; outline: none; width: 100%;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--blue-light); }
+    .form-group textarea { resize: vertical; min-height: 120px; }
+
+    .btn-submit {
+      padding: 16px; background: var(--blue);
+      color: var(--white); border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700;
+      font-family: 'Cairo', sans-serif; cursor: pointer;
+      transition: all .3s;
+      box-shadow: 0 0 30px var(--blue-glow);
+    }
+    .btn-submit:hover { background: var(--blue-dark); transform: translateY(-2px); }
+
+    .success-msg {
+      display: none; background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.4);
+      border-radius: 10px; padding: 16px;
+      text-align: center; color: var(--blue-light); font-weight: 600;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 40px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 20px;
+    }
+    footer p { font-size: 14px; color: var(--text-muted); }
+    footer p span { color: var(--blue-light); }
+
+    /* ── MOBILE ── */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--text); border-radius: 2px; transition: all .3s;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; flex-direction: column; gap: 0;
+        position: absolute; top: 100%; right: 0; left: 0;
+        background: var(--dark2);
+        border-top: 1px solid rgba(37,99,235,0.2);
+        padding: 16px 0;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { padding: 12px 24px; }
+      .hamburger { display: flex; }
+      section { padding: 72px 24px; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .about-cards-grid { grid-template-columns: 1fr; }
+      .process-steps { flex-direction: column; gap: 40px; }
+      .process-steps::before { display: none; }
+      .portfolio-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .hero-stats { gap: 32px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .hero-stats { flex-direction: column; gap: 24px; }
+    }
+
+    /* ── FADE IN ANIMATION ── */
+    .fade-in {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+  <a href="#hero" class="logo">
+    <!-- ARVIWE Logo SVG -->
+    <svg class="logo-icon" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="42" height="42" rx="10" fill="#0F1F3D"/>
+      <path d="M21 7L33 28H9L21 7Z" fill="#2563EB" opacity="0.9"/>
+      <path d="M21 14L29 28H13L21 14Z" fill="#3B82F6" opacity="0.7"/>
+      <path d="M21 20L25 28H17L21 20Z" fill="#93C5FD"/>
+    </svg>
+    <span class="logo-text">ARV<span>IWE</span></span>
+  </a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">من نحن</a></li>
+    <li><a href="#services">خدماتنا</a></li>
+    <li><a href="#process">كيف نعمل</a></li>
+    <li><a href="#portfolio">أعمالنا</a></li>
+    <li><a href="#contact" class="nav-cta">تواصل معنا</a></li>
+  </ul>
+
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content fade-in">
+    <div class="hero-badge"><span></span> نبني المستقبل الرقمي اليوم</div>
+    <h1 class="hero-title">
+      نحوّل أفكارك إلى<br/>
+      <span class="highlight">حلول رقمية</span> تفوق توقعاتك
+    </h1>
+    <p class="hero-sub">
+      نقدّم خدمات الأتمتة والذكاء الاصطناعي وتطوير الأعمال الرقمية بأعلى جودة واحترافية
+    </p>
+    <div class="hero-btns">
+      <a href="#portfolio" class="btn-primary">شاهد أعمالنا</a>
+      <a href="#contact" class="btn-secondary">تواصل معنا</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">+<span>50</span></div>
+        <div class="stat-label">مشروع منجز</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">+<span>30</span></div>
+        <div class="stat-label">عميل راضٍ</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>3</span>+</div>
+        <div class="stat-label">سنوات خبرة</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>100</span>%</div>
+        <div class="stat-label">رضا العملاء</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual fade-in">
+      <div class="about-cards-grid">
+        <div class="about-card">
+          <div class="about-icon">🤖</div>
+          <h3>ذكاء اصطناعي</h3>
+          <p>نستخدم أحدث نماذج الـ AI لأتمتة عملياتك</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">⚡</div>
+          <h3>سرعة التنفيذ</h3>
+          <p>نسلّم مشاريعك في أقصر وقت ممكن</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🔒</div>
+          <h3>موثوقية عالية</h3>
+          <p>حلول مستقرة وآمنة تعمل على مدار الساعة</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">📈</div>
+          <h3>نتائج قابلة للقياس</h3>
+          <p>نضمن تحسّن ملموس في كفاءة أعمالك</p>
+        </div>
+      </div>
+    </div>
+    <div class="about-text fade-in">
+      <div class="section-tag">من نحن</div>
+      <h2 class="section-title">شركة <span>ARVIWE</span><br/>للحلول الرقمية</h2>
+      <p class="section-sub">
+        نحن فريق متخصص في بناء حلول الأتمتة والذكاء الاصطناعي للأفراد والشركات. نؤمن بأن التقنية يجب أن تخدم الإنسان وتوفّر وقته وجهده، لذلك نصمم حلولاً ذكية تعمل بدلاً عنك.
+      </p>
+      <div class="features-list">
+        <div class="feature-item"><div class="feature-dot"></div>أتمتة المهام المتكررة بالذكاء الاصطناعي</div>
+        <div class="feature-item"><div class="feature-dot"></div>بناء Workflows متكاملة مع جميع المنصات</div>
+        <div class="feature-item"><div class="feature-dot"></div>تطوير بوتات وأدوات مخصصة لاحتياجاتك</div>
+        <div class="feature-item"><div class="feature-dot"></div>دعم فني مستمر بعد التسليم</div>
+        <div class="feature-item"><div class="feature-dot"></div>أسعار تنافسية وشفافية كاملة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="services-header fade-in">
+    <div class="section-tag">خدماتنا</div>
+    <h2 class="section-title">كل ما تحتاجه في <span>مكان واحد</span></h2>
+    <p class="section-sub">نقدّم باقة متكاملة من الخدمات الرقمية لمساعدتك على النمو</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card fade-in">
+      <div class="service-icon">🔄</div>
+      <h3>أتمتة الأعمال</h3>
+      <p>بناء Workflows ذكية باستخدام n8n وMake لأتمتة مهامك اليومية وتوفير ساعات من العمل.</p>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">🤖</div>
+      <h3>حلول الذكاء الاصطناعي</h3>
+      <p>تطوير بوتات ذكية وأدوات مدعومة بالـ AI تساعدك على اتخاذ قرارات أفضل وأسرع.</p>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📊</div>
+      <h3>تحليل البيانات</h3>
+      <p>جمع وتحليل بياناتك من جميع المصادر وتحويلها لتقارير وأفكار قابلة للتنفيذ.</p>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📱</div>
+      <h3>تطوير المواقع</h3>
+      <p>تصميم وبناء مواقع احترافية سريعة ومتجاوبة تعكس هوية علامتك التجارية.</p>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📣</div>
+      <h3>أتمتة التسويق</h3>
+      <p>أتمتة نشر المحتوى على منصات التواصل الاجتماعي وبناء حملات تسويقية آلية.</p>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">🔗</div>
+      <h3>ربط الأنظمة</h3>
+      <p>ربط جميع أدواتك وبرامجك مع بعض لتعمل بانسجام تام دون تدخل بشري.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section id="process">
+  <div class="process-header fade-in">
+    <div class="section-tag">كيف نعمل</div>
+    <h2 class="section-title">أربع خطوات <span>للنجاح</span></h2>
+    <p class="section-sub">منهجية واضحة وشفافة تضمن تسليم مشروعك بأعلى جودة</p>
+  </div>
+  <div class="process-steps">
+    <div class="step fade-in">
+      <div class="step-num">١</div>
+      <h3>الاجتماع الأولي</h3>
+      <p>نفهم متطلباتك وأهدافك بعمق ونضع خطة عمل واضحة مع تسعير شفاف</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">٢</div>
+      <h3>التصميم والتخطيط</h3>
+      <p>نصمم الحل المثالي ونعرضه عليك للمراجعة والموافقة قبل البدء بالتنفيذ</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">٣</div>
+      <h3>التطوير والبناء</h3>
+      <p>ننفذ الحل باحترافية مع تحديثات دورية وتواصل مستمر طوال مرحلة البناء</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-num">٤</div>
+      <h3>التسليم والدعم</h3>
+      <p>نسلّم المشروع مع تدريب كامل ودعم فني مستمر لضمان أفضل النتائج</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── PORTFOLIO ── -->
+<section id="portfolio">
+  <div class="portfolio-header fade-in">
+    <div class="section-tag">أعمالنا</div>
+    <h2 class="section-title">مشاريع <span>نفتخر بها</span></h2>
+    <p class="section-sub">نماذج من مشاريعنا المنجزة لعملاء من مختلف القطاعات</p>
+  </div>
+  <div class="portfolio-grid">
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">⚡</div>
+      <div class="portfolio-overlay">
+        <span>أتمتة LinkedIn</span>
+        <small>نشر تلقائي يومي بالـ AI</small>
+      </div>
+    </div>
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">🤖</div>
+      <div class="portfolio-overlay">
+        <span>بوت خدمة العملاء</span>
+        <small>ردود ذكية على مدار الساعة</small>
+      </div>
+    </div>
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">📊</div>
+      <div class="portfolio-overlay">
+        <span>لوحة تحكم تحليلية</span>
+        <small>تقارير آنية للمبيعات</small>
+      </div>
+    </div>
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">🔗</div>
+      <div class="portfolio-overlay">
+        <span>ربط أنظمة CRM</span>
+        <small>تزامن تلقائي للبيانات</small>
+      </div>
+    </div>
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">📣</div>
+      <div class="portfolio-overlay">
+        <span>أتمتة التسويق</span>
+        <small>حملات إيميل آلية</small>
+      </div>
+    </div>
+    <div class="portfolio-item fade-in">
+      <div class="portfolio-placeholder">🌐</div>
+      <div class="portfolio-overlay">
+        <span>موقع تجاري</span>
+        <small>تصميم وبرمجة متكاملة</small>
+      </div>
+    </div>
+  </div>
+  <div class="portfolio-cta fade-in" style="margin-top:48px;">
+    <a href="#contact" class="btn-primary">ابدأ مشروعك معنا</a>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info fade-in">
+      <div>
+        <div class="section-tag">تواصل معنا</div>
+        <h2 class="section-title">لنبني <span>مشروعك</span> معاً</h2>
+        <p class="section-sub">تواصل معنا الآن وسنرد عليك خلال 24 ساعة</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <h4>الموقع</h4>
+          <p>المملكة العربية السعودية</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <h4>أوقات العمل</h4>
+          <p>الأحد – الخميس، ٩ صباحاً – ٦ مساءً</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">💬</div>
+        <div>
+          <h4>تابعنا</h4>
+          <div class="social-links">
+            <a href="#" class="social-btn">📸</a>
+            <a href="#" class="social-btn">💬</a>
+            <a href="#" class="social-btn">🎵</a>
+            <a href="#" class="social-btn">👻</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in">
+      <form class="contact-form" onsubmit="sendForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" placeholder="محمد أحمد" required/>
+          </div>
+          <div class="form-group">
+            <label>رقم الجوال</label>
+            <input type="tel" placeholder="+966 5X XXX XXXX"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" placeholder="example@email.com" required/>
+        </div>
+        <div class="form-group">
+          <label>الخدمة المطلوبة</label>
+          <select>
+            <option value="">اختر الخدمة...</option>
+            <option>أتمتة الأعمال</option>
+            <option>حلول الذكاء الاصطناعي</option>
+            <option>تطوير المواقع</option>
+            <option>أتمتة التسويق</option>
+            <option>ربط الأنظمة</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تفاصيل المشروع</label>
+          <textarea placeholder="أخبرنا عن مشروعك ومتطلباتك..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">إرسال الطلب ←</button>
+        <div class="success-msg" id="successMsg">✅ تم إرسال طلبك! سنتواصل معك قريباً</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <a href="#hero" class="logo">
+    <svg class="logo-icon" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="42" height="42" rx="10" fill="#0F1F3D"/>
+      <path d="M21 7L33 28H9L21 7Z" fill="#2563EB" opacity="0.9"/>
+      <path d="M21 14L29 28H13L21 14Z" fill="#3B82F6" opacity="0.7"/>
+      <path d="M21 20L25 28H17L21 20Z" fill="#93C5FD"/>
+    </svg>
+    <span class="logo-text">ARV<span>IWE</span></span>
+  </a>
+  <p>© 2025 <span>ARVIWE</span>. جميع الحقوق محفوظة.</p>
+  <p>صُنع بـ ❤️ في <span>المملكة العربية السعودية</span></p>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Mobile menu
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // Close menu on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+    });
+  });
+
+  // Fade in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Form submit
+  function sendForm(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.btn-submit');
+    btn.textContent = 'جارٍ الإرسال...';
+    setTimeout(() => {
+      btn.style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    }, 1200);
+  }
+</script>
+</body>
+</html>
