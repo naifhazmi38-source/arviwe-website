@@ -480,6 +480,30 @@ footer {
 footer p { font-size: 14px; color: var(--text-muted); }
 footer p span { color: var(--blue-light); }
 
+/* ── LANG TOGGLE ── */
+.nav-actions {
+  display: flex; align-items: center; gap: 12px;
+}
+.lang-toggle {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(37,99,235,0.12);
+  border: 1px solid rgba(37,99,235,0.3);
+  border-radius: 8px; padding: 7px 14px;
+  color: var(--blue-light); font-family: 'Cairo', sans-serif;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all .2s;
+}
+.lang-toggle svg { width: 16px; height: 16px; }
+.lang-toggle:hover {
+  background: rgba(37,99,235,0.25);
+  border-color: rgba(37,99,235,0.5);
+}
+
+/* ── SOCIAL SVG ICONS ── */
+.social-btn { color: var(--text-muted); }
+.social-btn svg { width: 18px; height: 18px; }
+.social-btn:hover { color: var(--white); }
+
 /* ── MOBILE ── */
 .hamburger {
   display: none; flex-direction: column; gap: 5px;
