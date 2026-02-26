@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARVIWE | تسجيل الدخول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+
+<body class="login-page">
+
+  <!-- ── Login Card ── -->
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 42 42" fill="none">
+        <rect width="42" height="42" rx="10" fill="#0F1F3D" />
+        <path d="M21 7L33 28H9L21 7Z" fill="#2563EB" opacity="0.9" />
+        <path d="M21 14L29 28H13L21 14Z" fill="#3B82F6" opacity="0.7" />
+        <path d="M21 20L25 28H17L21 20Z" fill="#93C5FD" />
+      </svg>
+      <span class="login-brand">ARV<span>IWE</span></span>
+    </div>
+
+    <h1 class="login-title">لوحة الإدارة</h1>
+    <p class="login-sub">سجّل دخولك للمتابعة</p>
+
+    <form class="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="admin@arviwe.com" required />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required />
+      </div>
+      <div id="loginError"
+        style="display:none;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);border-radius:10px;padding:12px 16px;color:#EF4444;font-size:14px;font-weight:600;text-align:center;">
+      </div>
+      <button type="submit" class="btn-login" id="loginBtn">دخول</button>
+      <p style="text-align:center;margin-top:12px;">
+        <a href="#" onclick="showRecovery()" style="color:var(--text-muted);font-size:13px;text-decoration:none;">
+          نسيت كلمة المرور؟
+        </a>
+      </p>
+    </form>
+  </div>
+
+  <!-- ── Recovery Card ── -->
+  <div class="login-card" id="recoveryCard" style="display:none">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 42 42" fill="none">
+        <rect width="42" height="42" rx="10" fill="#0F1F3D" />
+        <path d="M21 7L33 28H9L21 7Z" fill="#2563EB" opacity="0.9" />
+        <path d="M21 14L29 28H13L21 14Z" fill="#3B82F6" opacity="0.7" />
+        <path d="M21 20L25 28H17L21 20Z" fill="#93C5FD" />
+      </svg>
+      <span class="login-brand">ARV<span>IWE</span></span>
+    </div>
+
+    <h1 class="login-title">استعادة كلمة المرور</h1>
+    <p class="login-sub">سنرسل لك رابط التغيير على بريدك</p>
+
+    <form class="login-form" onsubmit="handleRecovery(event)">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="recoveryEmail" placeholder="admin@arviwe.com" required />
+      </div>
+      <div class="login-error" id="recoveryError"></div>
+      <div id="recoverySuccess"
+        style="display:none;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:14px;text-align:center;color:#10B981;font-size:14px;font-weight:600;">
+        ✅ تم الإرسال! تحقق من بريدك الإلكتروني
+      </div>
+      <button type="submit" class="btn-login" id="recoveryBtn">إرسال رابط الاستعادة</button>
+      <p style="text-align:center;margin-top:12px;">
+        <a href="#" onclick="showLogin()" style="color:var(--text-muted);font-size:13px;text-decoration:none;">
+          ← العودة لتسجيل الدخول
+        </a>
+      </p>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script>
+    // Redirect if already logged in
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) window.location.href = 'index.html';
+    });
+
+    // ── Login ──
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const error = document.getElementById('loginError');
+      const email = document.getElementById('loginEmail').value;
+      const pass = document.getElementById('loginPassword').value;
+
+      btn.textContent = 'جارٍ الدخول...';
+      btn.disabled = true;
+      error.textContent = '';
+
+      const { error: err } = await supabase.auth.signInWithPassword({ email, password: pass });
+
+      if (err) {
+        error.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+        btn.textContent = 'دخول';
+        btn.disabled = false;
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+
+    // ── Recovery ──
+    async function handleRecovery(e) {
+      e.preventDefault();
+      const btn = document.getElementById('recoveryBtn');
+      const error = document.getElementById('recoveryError');
+      const success = document.getElementById('recoverySuccess');
+      const email = document.getElementById('recoveryEmail').value;
+
+      btn.textContent = 'جارٍ الإرسال...';
+      btn.disabled = true;
+      error.textContent = '';
+
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/admin/index.html'
+      });
+
+      if (err) {
+        error.textContent = 'حدث خطأ، تأكد من البريد الإلكتروني';
+        btn.textContent = 'إرسال رابط الاستعادة';
+        btn.disabled = false;
+      } else {
+        success.style.display = 'block';
+        btn.style.display = 'none';
+      }
+    }
+
+    function showRecovery() {
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('recoveryCard').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('recoveryCard').style.display = 'none';
+      document.getElementById('loginCard').style.display = 'block';
+    }
+  </script>
+</body>
+
+</html>

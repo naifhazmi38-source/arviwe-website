@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ARVIWE | لوحة الإدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/admin.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo" target="_blank">
+      <svg viewBox="0 0 42 42" fill="none">
+        <rect width="42" height="42" rx="10" fill="#0F1F3D"/>
+        <path d="M21 7L33 28H9L21 7Z" fill="#2563EB" opacity="0.9"/>
+        <path d="M21 14L29 28H13L21 14Z" fill="#3B82F6" opacity="0.7"/>
+        <path d="M21 20L25 28H17L21 20Z" fill="#93C5FD"/>
+      </svg>
+      <span>ARV<em>IWE</em></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li class="nav-item">
+          <a href="#" onclick="showPage('dashboard')" id="nav-dashboard" class="active">
+            <span class="nav-icon">📊</span> الرئيسية
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" onclick="showPage('contacts')" id="nav-contacts">
+            <span class="nav-icon">💬</span> طلبات التواصل
+            <span id="newContactsBadge" style="margin-right:auto;background:var(--blue);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;display:none;"></span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" onclick="showPage('projects')" id="nav-projects">
+            <span class="nav-icon">🗂️</span> المشاريع
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" onclick="showPage('services')" id="nav-services">
+            <span class="nav-icon">⚙️</span> الخدمات
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="handleLogout()">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+
+    <!-- Dashboard Page -->
+    <div id="page-dashboard">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1>مرحباً 👋</h1>
+          <p>نظرة عامة على نشاط الموقع</p>
+        </div>
+        <button onclick="loadDashboard()" style="padding:10px 20px;background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.3);border-radius:10px;color:var(--blue-light);font-family:Cairo,sans-serif;font-size:14px;font-weight:600;cursor:pointer;">
+          🔄 تحديث
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-info">
+            <h3 id="totalContacts">—</h3>
+            <p>إجمالي الطلبات</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🆕</div>
+          <div class="stat-info">
+            <h3 id="newContacts">—</h3>
+            <p>طلبات جديدة</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🗂️</div>
+          <div class="stat-info">
+            <h3 id="totalProjects">—</h3>
+            <p>المشاريع</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚙️</div>
+          <div class="stat-info">
+            <h3 id="totalServices">—</h3>
+            <p>الخدمات</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Contacts -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h2>آخر الطلبات</h2>
+          <button class="btn-add" onclick="showPage('contacts')">عرض الكل</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الخدمة</th>
+              <th>التاريخ</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="recentContactsTable">
+            <tr><td colspan="4" class="empty-state"><p>جارٍ التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Contacts Page -->
+    <div id="page-contacts" style="display:none">
+      <div class="page-header">
+        <h1>طلبات التواصل</h1>
+        <p>جميع الطلبات الواردة من الموقع</p>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h2>الطلبات (<span id="contactsCount">0</span>)</h2>
+          <button class="btn-add" onclick="exportContactsExcel()" style="background:#10B981;">
+            📥 تصدير Excel
+          </button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>البريد الإلكتروني</th>
+              <th>الجوال</th>
+              <th>الخدمة</th>
+              <th>التاريخ</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTable">
+            <tr><td colspan="7" class="empty-state"><p>جارٍ التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Projects Page -->
+    <div id="page-projects" style="display:none">
+      <div class="page-header">
+        <h1>المشاريع</h1>
+        <p>إدارة مشاريع Portfolio الموقع</p>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h2>المشاريع (<span id="projectsCount">0</span>)</h2>
+          <button class="btn-add" onclick="openProjectModal()">+ إضافة مشروع</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الأيقونة</th>
+              <th>العنوان</th>
+              <th>الوصف</th>
+              <th>الترتيب</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="projectsTable">
+            <tr><td colspan="6" class="empty-state"><p>جارٍ التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Services Page -->
+    <div id="page-services" style="display:none">
+      <div class="page-header">
+        <h1>الخدمات</h1>
+        <p>إدارة خدمات الموقع</p>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h2>الخدمات (<span id="servicesCount">0</span>)</h2>
+          <button class="btn-add" onclick="openServiceModal()">+ إضافة خدمة</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الأيقونة</th>
+              <th>العنوان</th>
+              <th>الوصف</th>
+              <th>الترتيب</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="servicesTable">
+            <tr><td colspan="6" class="empty-state"><p>جارٍ التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── PROJECT MODAL ── -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <h3 id="projectModalTitle">إضافة مشروع جديد</h3>
+    <div class="modal-form">
+      <input type="hidden" id="projectId"/>
+      <div class="form-group">
+        <label>عنوان المشروع *</label>
+        <input type="text" id="projectTitle" placeholder="مثال: أتمتة LinkedIn" required/>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="projectDesc" placeholder="وصف مختصر للمشروع..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>الأيقونة (emoji)</label>
+        <input type="text" id="projectIcon" placeholder="⚡"/>
+      </div>
+      <div class="form-group">
+        <label>الترتيب</label>
+        <input type="number" id="projectOrder" value="0"/>
+      </div>
+      <div class="form-group">
+        <label>الحالة</label>
+        <select id="projectActive">
+          <option value="true">نشط</option>
+          <option value="false">مخفي</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('projectModal')">إلغاء</button>
+        <button class="btn-save" onclick="saveProject()">حفظ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SERVICE MODAL ── -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <h3 id="serviceModalTitle">إضافة خدمة جديدة</h3>
+    <div class="modal-form">
+      <input type="hidden" id="serviceId"/>
+      <div class="form-group">
+        <label>عنوان الخدمة *</label>
+        <input type="text" id="serviceTitle" placeholder="مثال: أتمتة الأعمال" required/>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="serviceDesc" placeholder="وصف الخدمة..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>الأيقونة (emoji)</label>
+        <input type="text" id="serviceIcon" placeholder="🔄"/>
+      </div>
+      <div class="form-group">
+        <label>الترتيب</label>
+        <input type="number" id="serviceOrder" value="0"/>
+      </div>
+      <div class="form-group">
+        <label>الحالة</label>
+        <select id="serviceActive">
+          <option value="true">نشط</option>
+          <option value="false">مخفي</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('serviceModal')">إلغاء</button>
+        <button class="btn-save" onclick="saveService()">حفظ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONTACT DETAIL MODAL ── -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <h3>تفاصيل الطلب</h3>
+    <div class="contact-detail" id="contactDetail"></div>
+    <div class="modal-actions" style="margin-top:24px;">
+      <button class="btn-cancel" onclick="closeModal('contactModal')">إغلاق</button>
+      <button class="btn-save" id="markRepliedBtn">تم الرد ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>
